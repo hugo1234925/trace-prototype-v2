@@ -162,14 +162,14 @@
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     chev: '<path d="M9 5l7 7-7 7"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
-    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    trash: '<path fill="{c}" stroke="none" d="M2.8 3.5h18.4a.8.8 0 0 1 .8.8v4.2H2V4.3a.8.8 0 0 1 .8-.8Z"/><path fill="{c}" stroke="none" fill-rule="evenodd" d="M2.9 9.6h18.2v12.1a.8.8 0 0 1-.8.8H3.7a.8.8 0 0 1-.8-.8Zm7.4 3.3h3.5v1.7h2.9L12 19.2l-4.6-4.6h2.9Z"/>',
     restore: '<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"/>',
     hanger: '<path d="M10 6a2 2 0 1 1 2 2v2.2L20.5 17a1 1 0 0 1-.6 1.8H4.1a1 1 0 0 1-.6-1.8L12 10.2"/>',
-    box: '<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+    box: '<path fill="{c}" stroke="none" d="M2.8 3.5h18.4a.8.8 0 0 1 .8.8v4.2H2V4.3a.8.8 0 0 1 .8-.8Z"/><path fill="{c}" stroke="none" fill-rule="evenodd" d="M2.9 9.6h18.2v12.1a.8.8 0 0 1-.8.8H3.7a.8.8 0 0 1-.8-.8Zm7.4 3.3h3.5v1.7h2.9L12 19.2l-4.6-4.6h2.9Z"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   };
   function icon(name, size = 22, color = 'currentColor', sw = 1.8) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name].replace(/\{c\}/g, color)}</svg>`;
   }
   function shape(id, size, color = '#265CF2', dashed = true) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="${SHAPE[id]}" stroke="${color}" stroke-width="2.4" ${dashed ? 'stroke-dasharray="4 3"' : ''} stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -447,7 +447,7 @@
       ${list.length ? `<div class="grid-2">${list.map(([w, i]) => {
         const inner = `<div class="ph">${photo(w.img)}</div><b>${w.name}</b><span>${w.meta}</span>`;
         const card = w.link ? `<a class="card wcard" href="#/${w.link}">${inner}</a>` : `<div class="card wcard">${inner}</div>`;
-        return `<div class="wcard-wrap">${card}<button class="mini-glass" data-action="trash" data-i="${i}" aria-label="Mettre « ${esc(w.name)} » au grenier">${icon('trash', 16)}</button></div>`;
+        return `<div class="wcard-wrap">${card}<button class="mini-glass" data-action="trash" data-i="${i}" aria-label="Mettre « ${esc(w.name)} » au grenier">${icon('trash', 18)}</button></div>`;
       }).join('')}</div>` : '<p class="small center" style="margin-top:30px">Rien dans cette catégorie.</p>'}
 `, 'home') + (w ? sheetHtml(w) : '');
   };

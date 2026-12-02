@@ -87,15 +87,15 @@
     bag: '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
     heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
-    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    trash: '<path fill="{c}" stroke="none" d="M2.8 3.5h18.4a.8.8 0 0 1 .8.8v4.2H2V4.3a.8.8 0 0 1 .8-.8Z"/><path fill="{c}" stroke="none" fill-rule="evenodd" d="M2.9 9.6h18.2v12.1a.8.8 0 0 1-.8.8H3.7a.8.8 0 0 1-.8-.8Zm7.4 3.3h3.5v1.7h2.9L12 19.2l-4.6-4.6h2.9Z"/>',
     ruler: '<path d="M4 15 15 4l5 5L9 20zM8 11l2 2M11 8l2 2M14 5l2 2"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
     sync: '<path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-    box: '<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/>',
+    box: '<path fill="{c}" stroke="none" d="M2.8 3.5h18.4a.8.8 0 0 1 .8.8v4.2H2V4.3a.8.8 0 0 1 .8-.8Z"/><path fill="{c}" stroke="none" fill-rule="evenodd" d="M2.9 9.6h18.2v12.1a.8.8 0 0 1-.8.8H3.7a.8.8 0 0 1-.8-.8Zm7.4 3.3h3.5v1.7h2.9L12 19.2l-4.6-4.6h2.9Z"/>',
     hanger: '<path d="M10 6a2 2 0 1 1 2 2v2.2L20.5 17a1 1 0 0 1-.6 1.8H4.1a1 1 0 0 1-.6-1.8L12 10.2"/>',
   };
-  const icon = (n, s = 20, c = 'currentColor', w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+  const icon = (n, s = 20, c = 'currentColor', w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n].replace(/\{c\}/g, c)}</svg>`;
   const logo = (s = 28) => `<img src="img/favicon.svg?v=2" alt="" width="${s}" height="${s}" style="border-radius:${s * 0.24}px">`;
   function badge(kind) {
     const c = kind === 'ok' || kind === 'bad' ? '#fff' : '#3A2E00';
