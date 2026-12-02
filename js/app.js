@@ -88,6 +88,9 @@
     if (/t-shirt|tshirt/.test(n)) return 'tshirt';
     if (/jupe|robe/.test(n)) return 'jupe';
     if (/short/.test(n)) return 'short';
+    if (/surchemise|veste|blouson|manteau/.test(n)) return 'veste';
+    if (/chandail|pull|demi-zip/.test(n)) return 'chandail';
+    if (/pantalon|jean/.test(n)) return 'pantalon';
     return { Hauts: 'chandail', Bas: 'pantalon', Vestes: 'veste' }[w.cat] || 'pantalon';
   }
   // Pièce d'exemple en magasin quand la caméra n'est pas disponible
@@ -732,15 +735,28 @@
         ${icon('chev', 20)}</a>`).join('')}
     </div>`);
 
+  // Mesures à plat des pièces en cabine (exemples)
+  const DIMS = {
+    pantalon: [['Taille', '40 cm'], ['Hanches', '52 cm'], ['Cuisse', '32 cm'], ['Entrejambe', '77 cm'], ['Bas', '19 cm']],
+    tshirt: [['Épaules', '47 cm'], ['Poitrine', '54 cm'], ['Manches', '22 cm'], ['Longueur', '70 cm']],
+    chandail: [['Épaules', '48 cm'], ['Poitrine', '56 cm'], ['Manches', '63 cm'], ['Longueur', '68 cm']],
+    veste: [['Épaules', '49 cm'], ['Poitrine', '58 cm'], ['Manches', '64 cm'], ['Longueur', '70 cm']],
+    jupe: [['Taille', '36 cm'], ['Hanches', '50 cm'], ['Longueur', '62 cm']],
+    short: [['Taille', '40 cm'], ['Hanches', '53 cm'], ['Cuisse', '33 cm'], ['Longueur', '45 cm']],
+  };
   // Une pièce de la cabine : déjà comparée, il reste à dire si on la garde
   SCREENS.essai = params => {
     const i = +(params.get('i') || 0), c = state.cabine[i];
     if (!c) return SCREENS.cabine();
     return screen('', `
       ${topbar('cabine', 'À essayer')}
-      <div class="card" style="height:300px;padding:24px;display:flex;align-items:center;justify-content:center">${photo(c.img)}</div>
-      <h1 class="title-m" style="margin-top:18px">${c.name}</h1>
-      <p class="small" style="margin-top:4px">${c.when}</p>
+      <h1 class="title-m">${c.name}</h1>
+      <p class="small" style="margin:4px 0 16px">${c.when}</p>
+      <div class="card row gap-16" style="padding:14px">
+        <div style="width:150px;height:190px;display:flex;align-items:center;justify-content:center">${photo(c.img)}</div>
+        <dl class="measures" style="flex:1;margin:0">${(DIMS[c.type || typeOf(c)] || DIMS.pantalon).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      </div>
+      <p class="tiny" style="margin:10px 0 0">Mesures à plat · ± 1 cm</p>
       <p class="body" style="margin-top:18px">Tu l’as essayé ? Dis-le à Trace : il apprend de chaque essayage.</p>
       <div class="spacer"></div>
       <div class="actions row-2"><button class="btn" data-action="keep" data-i="${i}">Je le garde</button><button class="btn ghost" data-action="giveback" data-i="${i}">Je le retourne</button></div>
