@@ -13,8 +13,8 @@
   /* ---------- Données ---------- */
   // Mesures à plat en cm (demi-tour de taille, demi-tour de hanches, longueur extérieure, demi-ouverture du bas)
   const MINE = {
-    jean: { name: 'Jean droit', img: 'img/jean-droit.jpg', W: 39.5, H: 52, L: 104, O: 21 },
-    chino: { name: 'Chino beige', img: 'img/chino-beige.jpg', W: 40.5, H: 53, L: 101, O: 20 },
+    jean: { name: 'Jean droit brun', img: 'img/jean-droit.jpg', W: 39.5, H: 52, L: 104, O: 21 },
+    chino: { name: 'Pantalon à pinces brun', img: 'img/chino-beige.jpg', W: 40.5, H: 53, L: 101, O: 20 },
   };
   const SIZES = {
     '30': { W: 37, H: 49.5, L: 102, O: 20 },
@@ -275,20 +275,20 @@
   SCREENS.sansguide = () => {
     const page = `${shopHead(0, 'Studio Larch')}
       <div class="pdp">
-        <div class="gallery"><div class="main-img"><img src="img/cargo.jpg" alt="Pantalon cargo"></div></div>
-        <div class="buy"><p class="eyebrow">Pantalons · cargo</p><h1>Pantalon cargo</h1><p class="price">84,00 $</p><p class="muted">Couleur : Brun</p>
+        <div class="gallery"><div class="main-img"><img src="img/cargo.jpg" alt="Pantalon large brun"></div></div>
+        <div class="buy"><p class="eyebrow">Pantalons · coupe large</p><h1>Pantalon large</h1><p class="price">84,00 $</p><p class="muted">Couleur : Brun</p>
           <div class="size-row"><span>Taille</span></div>
           <div class="sizes">${['XS', 'S', 'M', 'L', 'XL'].map(s => `<button class="size ${s === 'M' ? 'on' : ''}">${s}</button>`).join('')}</div>
           <button class="pbtn wide">Ajouter au panier · M</button></div>
       </div>`;
-    const panel = `${panelHead('Pantalon cargo')}
+    const panel = `${panelHead('Pantalon large')}
       <div class="tp-body">
         <div class="tp-card honest">${icon('info', 26, '#2A4DA0')}<b>Pas assez d’infos pour te conseiller</b><span class="muted">Cette boutique ne publie pas les mesures de ses tailles. Plutôt que de deviner, Trace préfère ne rien dire.</span></div>
         <p class="tp-lead">Ce que tu peux faire :</p>
         <button class="tp-card row-card as-btn" data-action="toast" data-msg="Demande envoyée à la boutique.">${icon('ruler', 22, '#2A4DA0')}<div><b>Demander les mesures</b><span class="muted">Trace écrit à la boutique pour toi.</span></div></button>
         <a class="tp-card row-card" href="index.html#/scan">${icon('hanger', 22, '#2A4DA0')}<div><b>Le comparer en magasin</b><span class="muted">Avec l’app, s’il est vendu près de chez toi.</span></div></a>
       </div>`;
-    return browser('studio-larch.exemple/cargo', page, { panel, badge: '?', tab: 'Pantalon cargo · Studio Larch' });
+    return browser('studio-larch.exemple/cargo', page, { panel, badge: '?', tab: 'Pantalon large · Studio Larch' });
   };
 
   /* ---------- Routeur ---------- */

@@ -45,7 +45,7 @@
   const CATS = [
     { id: 'tshirt', label: 'T-shirt', noun: 'ton t-shirt', item: 'T-shirt préféré', plural: 'les t-shirts' },
     { id: 'chandail', label: 'Chandail', noun: 'ton chandail', item: 'Chandail préféré', plural: 'les chandails' },
-    { id: 'pantalon', label: 'Pantalon', noun: 'ton pantalon', item: 'Jean droit', plural: 'les pantalons' },
+    { id: 'pantalon', label: 'Pantalon', noun: 'ton pantalon', item: 'Jean droit brun', plural: 'les pantalons' },
     { id: 'veste', label: 'Veste', noun: 'ta veste', item: 'Veste préférée', plural: 'les vestes', fem: true },
     { id: 'jupe', label: 'Jupe ou robe', noun: 'ta jupe ou robe', item: 'Jupe préférée', plural: 'les jupes et robes', fem: true },
     { id: 'short', label: 'Short', noun: 'ton short', item: 'Short préféré', plural: 'les shorts' },
@@ -53,15 +53,15 @@
 
   // Pantalons de la garde-robe utilisés pour la comparaison (valeurs fictives)
   const REFS = [
-    { id: 'jean', name: 'Jean droit', img: IMG.jean, path: PATH.jean, x: 19, y: 15, w: 117.07, h: 208.21, verdict: 'take',
+    { id: 'jean', name: 'Jean droit brun', img: IMG.jean, path: PATH.jean, x: 19, y: 15, w: 117.07, h: 208.21, verdict: 'take',
       zones: [['Taille', 'ok', '= 0 cm'], ['Hanches', 'ok', '+1 cm · dans ta marge'], ['Entrejambe', 'ok', '= 0 cm'], ['Jambe', 'minor', '+2 cm · c’est la coupe'], ['Longueur', 'minor', '+2 cm · ourlet possible']] },
-    { id: 'chino', name: 'Chino beige', img: IMG.chino, path: PATH.chino, x: 25, y: 15, w: 106.26, h: 212.37, verdict: 'try',
+    { id: 'chino', name: 'Pantalon à pinces brun', img: IMG.chino, path: PATH.chino, x: 25, y: 15, w: 106.26, h: 212.37, verdict: 'try',
       zones: [['Taille', 'ok', '= 0 cm'], ['Hanches', 'warn', '−2 cm · plus serré'], ['Entrejambe', 'ok', '= 0 cm'], ['Jambe', 'ok', '= 0 cm'], ['Longueur', 'warn', '−4 cm · plus court']] },
     { id: 'noir', name: 'Jean noir', img: IMG.jeanNoir, path: PATH.noir, w: 69.94 * K, h: 133.04 * K, verdict: 'pass',
       zones: [['Taille', 'bad', '−3 cm · trop serré'], ['Hanches', 'warn', '−2 cm · plus serré'], ['Entrejambe', 'ok', '= 0 cm'], ['Jambe', 'warn', '−3 cm · plus étroit'], ['Longueur', 'minor', '−2 cm']] },
-    { id: 'cargo', name: 'Cargo', img: IMG.cargo, path: PATH.cargo, w: 91.64 * K, h: 133.04 * K, verdict: 'pass',
+    { id: 'cargo', name: 'Pantalon large brun', img: IMG.cargo, path: PATH.cargo, w: 91.64 * K, h: 133.04 * K, verdict: 'pass',
       zones: [['Taille', 'bad', '+4 cm · trop large'], ['Hanches', 'bad', '+6 cm · trop ample'], ['Entrejambe', 'ok', '= 0 cm'], ['Jambe', 'bad', '+8 cm · bien plus large'], ['Longueur', 'ok', '= 0 cm']] },
-    { id: 'jogging', name: 'Jogging', img: IMG.jogging, path: PATH.jogging, w: 72.35 * K, h: 133.04 * K, verdict: 'pass',
+    { id: 'jogging', name: 'Jean gris', img: IMG.jogging, path: PATH.jogging, w: 72.35 * K, h: 133.04 * K, verdict: 'pass',
       zones: [['Taille', 'warn', 'élastique · difficile à comparer'], ['Hanches', 'warn', '+3 cm'], ['Entrejambe', 'bad', '−4 cm · plus court'], ['Jambe', 'bad', 'resserré au bas'], ['Longueur', 'bad', '−6 cm · trop court']] },
   ];
   // Scénario 09b : aucune correspondance
@@ -73,12 +73,12 @@
   const VERDICT = { take: 'Prends-le', try: 'Essaie-le', pass: 'Passe' };
 
   const WARDROBE = [
-    { name: 'Jean droit', meta: 'Bas · coton · peu extensible', img: IMG.jean, cat: 'Bas', type: 'pantalon', link: 'fiche' },
-    { name: 'T-shirt noir', meta: 'Haut · coton · extensible', img: IMG.tshirt, cat: 'Hauts', type: 'tshirt' },
-    { name: 'Chandail gris', meta: 'Haut · laine · extensible', img: IMG.marine, cat: 'Hauts', type: 'chandail' },
-    { name: 'Chino beige', meta: 'Bas · coton · solide', img: IMG.chino, cat: 'Bas', type: 'pantalon' },
-    { name: 'Chemise', meta: 'Haut · lin · solide', img: IMG.demizip, cat: 'Hauts', type: 'chandail' },
-    { name: 'Veste en jean', meta: 'Veste · denim · solide', img: IMG.surchemise, cat: 'Vestes', type: 'veste' },
+    { name: 'Jean droit brun', meta: 'Bas · denim · peu extensible', img: IMG.jean, cat: 'Bas', type: 'pantalon', link: 'fiche' },
+    { name: 'T-shirt crème', meta: 'Haut · coton · extensible', img: IMG.tshirt, cat: 'Hauts', type: 'tshirt' },
+    { name: 'Chandail marine', meta: 'Haut · laine · extensible', img: IMG.marine, cat: 'Hauts', type: 'chandail' },
+    { name: 'Pantalon à pinces brun', meta: 'Bas · coton · solide', img: IMG.chino, cat: 'Bas', type: 'pantalon' },
+    { name: 'Chandail demi-zip crème', meta: 'Haut · laine · extensible', img: IMG.demizip, cat: 'Hauts', type: 'chandail' },
+    { name: 'Surchemise grise', meta: 'Veste · laine · solide', img: IMG.surchemise, cat: 'Vestes', type: 'veste' },
   ];
 
   // Type précis d'un vêtement de la garde-robe (anciens états sans « type »)
@@ -116,9 +116,9 @@
     wardrobe: WARDROBE,
     grenier: [
       { name: 'Jean noir', meta: 'Bas · denim · peu extensible', img: IMG.jeanNoir, cat: 'Bas', why: 'Ne me fait plus', kind: 'plus' },
-      { name: 'Chandail rayé', meta: 'Haut · coton · extensible', img: IMG.marine, cat: 'Hauts', why: 'Usé ou abîmé', kind: 'plus' },
-      { name: 'Pantalon cargo', meta: 'Bas · coton · solide', img: IMG.cargo, cat: 'Bas', why: 'Retour en ligne', kind: 'ligne' },
-      { name: 'Bomber', meta: 'Veste · nylon · solide', img: IMG.bomber, cat: 'Vestes', why: 'Ne me fait plus', kind: 'plus' },
+      { name: 'Chandail en laine marine', meta: 'Haut · laine · extensible', img: IMG.marine, cat: 'Hauts', why: 'Usé ou abîmé', kind: 'plus' },
+      { name: 'Pantalon large brun', meta: 'Bas · coton · solide', img: IMG.cargo, cat: 'Bas', why: 'Retour en ligne', kind: 'ligne' },
+      { name: 'Surchemise noire', meta: 'Veste · laine · solide', img: IMG.bomber, cat: 'Vestes', why: 'Ne me fait plus', kind: 'plus' },
     ],
     grFilter: 'Tout',
     toggles: [true, false, true],
@@ -126,15 +126,23 @@
       styles: ['Minimaliste', 'Vintage'], budget: '50 à 100 $', freq: 'Quelques fois par an', why: ['Arrêter les retours de colis', 'Acheter moins, mais mieux'], other: '', cgu: false },
     likes: { 'La taille': true, 'La longueur': true, 'Les hanches': true, 'Ajusté aux cuisses': false, 'Bouger à l’aise': true },
     cabine: [
-      { name: 'Pantalon gris · friperie', img: IMG.chino, verdict: 'Prends-le · vs ton jean droit', when: 'Aujourd’hui' },
-      { name: 'Veste en jean', img: IMG.surchemise, verdict: 'Essaie-le · vs ta veste', when: 'Il y a 3 jours' },
+      { name: 'Pantalon à pinces brun · friperie', img: IMG.chino, verdict: 'Prends-le · vs ton jean droit brun', when: 'Aujourd’hui' },
+      { name: 'Surchemise grise', img: IMG.surchemise, verdict: 'Essaie-le · vs ta surchemise', when: 'Il y a 3 jours' },
       { name: 'Chandail vert', img: IMG.marine, verdict: 'Passe · vs ton chandail', when: 'Il y a 1 semaine' },
     ],
   };
   const KEY = 'trace-proto-v2';
+  // Noms qui décrivent mieux les photos (anciens états gardés dans le navigateur)
+  const RENAMED = { 'Jean droit': 'Jean droit brun', 'Chino beige': 'Pantalon à pinces brun', 'T-shirt noir': 'T-shirt crème', 'Chandail gris': 'Chandail marine',
+    'Chemise': 'Chandail demi-zip crème', 'Veste en jean': 'Surchemise grise', 'Chandail rayé': 'Chandail en laine marine', 'Pantalon cargo': 'Pantalon large brun',
+    'Bomber': 'Surchemise noire', 'Pantalon gris · friperie': 'Pantalon à pinces brun · friperie' };
+  function renameOld(st) {
+    for (const k of ['wardrobe', 'grenier', 'cabine']) for (const w of st[k] || []) if (RENAMED[w.name]) w.name = RENAMED[w.name];
+    return st;
+  }
   let state = load();
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return Object.assign(clone(DEFAULT_STATE), s); } catch (e) { /* stockage indisponible */ }
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return renameOld(Object.assign(clone(DEFAULT_STATE), s)); } catch (e) { /* stockage indisponible */ }
     return clone(DEFAULT_STATE);
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
@@ -392,7 +400,7 @@
     <p class="small" style="margin-top:20px">Comparer sera disponible après ton premier ajout.</p>`, 'home');
 
   function itemCard(it) {
-    const inner = `<div class="ph">${photo(it.img, it)}</div><b>${it.name}</b><span>6 points</span>`;
+    const inner = `<div class="ph">${photo(it.img, it)}</div><b>${it.name}</b>`;
     return it.link ? `<a class="card item" href="#/${it.link}">${inner}</a>` : `<div class="card item">${inner}</div>`;
   }
   function addCard() { return `<a class="card item add" href="#/cat">${icon('plain_plus', 28)}Ajouter</a>`; }
@@ -415,11 +423,11 @@
       <a class="card shortcut" href="#/cabine"><span class="dot">${icon('hanger', 20, '#2A4DA0')}</span><span><b>Ma cabine</b><span>${state.cabine.length} pièces à essayer</span></span></a>
     </div>
     <div class="section-head"><h2 class="h-section">Hauts</h2><span class="small">3 traces</span><a class="chip" href="#/garderobe" data-filter="Hauts">Voir tout</a></div>
-    <div class="hscroll">${[{ name: 'T-shirt blanc', img: IMG.tshirt }, { name: 'Chemise ciel', img: IMG.demizip }, { name: 'Chandail crème', img: IMG.marine }].map(itemCard).join('')}${addCard()}</div>
+    <div class="hscroll">${[{ name: 'T-shirt crème', img: IMG.tshirt }, { name: 'Chandail demi-zip crème', img: IMG.demizip }, { name: 'Chandail marine', img: IMG.marine }].map(itemCard).join('')}${addCard()}</div>
     <div class="section-head"><h2 class="h-section">Bas</h2><span class="small">3 traces</span><a class="chip" href="#/garderobe" data-filter="Bas">Voir tout</a></div>
-    <div class="hscroll">${[{ name: 'Jean droit', img: IMG.jean, link: 'fiche' }, { name: 'Chino beige', img: IMG.chino }, { name: 'Jean noir', img: IMG.jeanNoir }].map(itemCard).join('')}${addCard()}</div>
+    <div class="hscroll">${[{ name: 'Jean droit brun', img: IMG.jean, link: 'fiche' }, { name: 'Pantalon à pinces brun', img: IMG.chino }, { name: 'Jean noir', img: IMG.jeanNoir }].map(itemCard).join('')}${addCard()}</div>
     <div class="section-head"><h2 class="h-section">Vestes</h2><span class="small">3 traces</span><a class="chip" href="#/garderobe" data-filter="Vestes">Voir tout</a></div>
-    <div class="hscroll">${[{ name: 'Veste en jean', img: IMG.surchemise }, { name: 'Bomber', img: IMG.bomber }, { name: 'Coupe-vent', img: IMG.coupeVent }].map(itemCard).join('')}${addCard()}</div>`, 'home');
+    <div class="hscroll">${[{ name: 'Surchemise grise', img: IMG.surchemise }, { name: 'Surchemise noire', img: IMG.bomber }, { name: 'Surchemise bleu-gris', img: IMG.coupeVent }].map(itemCard).join('')}${addCard()}</div>`, 'home');
 
   /* --- Garde-robe & fiche --- */
   let sheet = null; // index du vêtement à mettre au grenier
@@ -469,9 +477,9 @@
   };
 
   SCREENS.fiche = () => screen('', `
-    ${topbar('garderobe', 'Jean droit')}
+    ${topbar('garderobe', 'Jean droit brun')}
     <div class="card row gap-16" style="padding:14px">
-      <div style="width:150px;height:170px;display:flex;align-items:center;justify-content:center">${photo(IMG.jean, { alt: 'Jean droit' })}</div>
+      <div style="width:150px;height:170px;display:flex;align-items:center;justify-content:center">${photo(IMG.jean, { alt: 'Jean droit brun' })}</div>
       <dl class="measures" style="flex:1;margin:0">
         ${[['Taille', '39 cm'], ['Hanches', '51 cm'], ['Cuisse', '31 cm'], ['Entrejambe', '78 cm'], ['Bas', '17 cm']].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}
       </dl>
@@ -940,7 +948,7 @@
     ['cat', 'Ajouter un vêtement', '3 étapes'],
     ['photo?mode=tag', 'Ajouter par l’étiquette', ''],
     ['cmpcat', 'Comparer : choisir le type', ''],
-    ['scan', 'Comparer en magasin', 'résultat jean droit'],
+    ['scan', 'Comparer en magasin', 'résultat jean droit brun'],
     ['aucun', 'Aucune correspondance', 'verdict Passe'],
     ['cp2', 'Aucun vêtement de ce type', ''],
     ['ad3', 'Photo à reprendre', 'ajout'],
