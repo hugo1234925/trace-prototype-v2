@@ -80,3 +80,16 @@ img/              photos des vêtements, logo et icône
 ```
 
 Pour modifier un texte, cherche-le dans `js/app.js` : chaque écran y est une fonction (`SCREENS.accueil`, `SCREENS.resultat`, etc.).
+
+## Partie 2 · le plug-in de navigateur
+
+Ouvre `plugin.html` (ou le bouton « Le plug-in » en haut du panneau). Même direction artistique que l'app. La boutique « Maison Sillon » et ses produits sont fictifs.
+
+| Scénario | Lien |
+|---|---|
+| Installer le plug-in | `plugin.html#/installer` |
+| Relier à l'app | `plugin.html#/connexion` |
+| Fiche produit : tailles imbriquées et marge | `plugin.html#/produit` |
+| Panier : deux tailles, un seul fit | `plugin.html#/panier` |
+| Commande confirmée : la suite dans l'app | `plugin.html#/commande` |
+| Boutique sans guide des tailles | `plugin.html#/sansguide` |

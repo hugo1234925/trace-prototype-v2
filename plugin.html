@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F2F3F6">
+  <title>Trace · Plug-in navigateur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/plugin.css">
+</head>
+<body class="plug-body">
+  <div class="plug-stage">
+    <aside class="panel" aria-label="Scénarios de test">
+      <nav class="part-switch" aria-label="Partie du prototype">
+        <a href="index.html">L’app</a><a href="plugin.html" aria-current="page">Le plug-in</a>
+      </nav>
+      <h2>Trace · plug-in</h2>
+      <p>Trace dans ton navigateur : il compare les vêtements des boutiques en ligne à ceux qui te vont déjà. La boutique et ses produits sont fictifs.</p>
+      <ol id="scenarios"></ol>
+      <button class="reset" id="reset" type="button">Réinitialiser les données de test</button>
+    </aside>
+    <main class="browser" id="browser" aria-live="polite"></main>
+  </div>
+  <script src="js/plugin.js"></script>
+</body>
+</html>

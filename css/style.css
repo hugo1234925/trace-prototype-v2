@@ -524,3 +524,10 @@ h1, h2, h3, p { margin: 0; }
 .trace-other img, .trace-other svg { position: absolute; left: 30px; top: 30px; width: 200px; height: 200px; object-fit: contain; }
 .trace-other img[style*="clip-path"] { object-fit: cover; }
 .trace-other svg { overflow: visible; }
+
+/* Bascule app / plug-in (aussi dans le panneau de l'app) */
+.part-switch { display: flex; padding: 4px; margin-bottom: 18px; border-radius: 999px; background: var(--glass-bg); border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); }
+.part-switch a { flex: 1; text-align: center; padding: 8px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; color: var(--muted); background: none !important; }
+.panel .part-switch a[aria-current="page"] { color: #fff; background: linear-gradient(145deg, var(--blue-1), var(--blue-2)) !important; box-shadow: 0 6px 14px rgba(20,51,107,.28), inset 0 1px 1px rgba(255,255,255,.4); }
+
