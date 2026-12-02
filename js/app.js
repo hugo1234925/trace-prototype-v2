@@ -128,14 +128,14 @@
     cabine: [
       { name: 'Pantalon à pinces brun · friperie', img: IMG.chino, verdict: 'Prends-le · vs ton jean droit brun', when: 'Aujourd’hui' },
       { name: 'Surchemise grise', img: IMG.surchemise, verdict: 'Essaie-le · vs ta surchemise', when: 'Il y a 3 jours' },
-      { name: 'Chandail vert', img: IMG.marine, verdict: 'Passe · vs ton chandail', when: 'Il y a 1 semaine' },
+      { name: 'Chandail marine', img: IMG.marine, verdict: 'Passe · vs ton chandail', when: 'Il y a 1 semaine' },
     ],
   };
   const KEY = 'trace-proto-v2';
   // Noms qui décrivent mieux les photos (anciens états gardés dans le navigateur)
   const RENAMED = { 'Jean droit': 'Jean droit brun', 'Chino beige': 'Pantalon à pinces brun', 'T-shirt noir': 'T-shirt crème', 'Chandail gris': 'Chandail marine',
     'Chemise': 'Chandail demi-zip crème', 'Veste en jean': 'Surchemise grise', 'Chandail rayé': 'Chandail en laine marine', 'Pantalon cargo': 'Pantalon large brun',
-    'Bomber': 'Surchemise noire', 'Pantalon gris · friperie': 'Pantalon à pinces brun · friperie' };
+    'Bomber': 'Surchemise noire', 'Chandail vert': 'Chandail marine', 'Pantalon gris · friperie': 'Pantalon à pinces brun · friperie' };
   function renameOld(st) {
     for (const k of ['wardrobe', 'grenier', 'cabine']) for (const w of st[k] || []) if (RENAMED[w.name]) w.name = RENAMED[w.name];
     return st;
@@ -723,13 +723,29 @@
 
   SCREENS.cabine = () => screen('', `
     ${topbar('accueil', 'Ma cabine')}
-    <p class="small" style="font-size:14px;margin:-6px 0 22px">Les pièces à essayer, avec leur verdict.</p>
+    <p class="small" style="font-size:14px;margin:-6px 0 22px">Les pièces déjà comparées, à essayer avant de décider.</p>
     <div class="stack gap-12">
-      ${state.cabine.map(c => `<a class="card row gap-16" style="padding:12px 14px" href="#/resultat${c.ref ? '?ref=' + c.ref : ''}">
+      ${state.cabine.length ? '' : '<p class="small center" style="margin-top:30px">Rien à essayer pour l’instant.</p>'}
+      ${state.cabine.map((c, i) => `<a class="card row gap-16" style="padding:12px 14px" href="#/essai?i=${i}">
         <span style="width:84px;height:84px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${photo(c.img)}</span>
-        <span class="stack gap-4" style="flex:1"><b style="font-size:15px">${c.name}</b><span class="small" style="font-size:12px">${c.verdict}</span><span class="tiny">${c.when}</span></span>
+        <span class="stack gap-4" style="flex:1"><b style="font-size:15px">${c.name}</b><span class="tiny">${c.when}</span></span>
         ${icon('chev', 20)}</a>`).join('')}
     </div>`);
+
+  // Une pièce de la cabine : déjà comparée, il reste à dire si on la garde
+  SCREENS.essai = params => {
+    const i = +(params.get('i') || 0), c = state.cabine[i];
+    if (!c) return SCREENS.cabine();
+    return screen('', `
+      ${topbar('cabine', 'À essayer')}
+      <div class="card" style="height:300px;padding:24px;display:flex;align-items:center;justify-content:center">${photo(c.img)}</div>
+      <h1 class="title-m" style="margin-top:18px">${c.name}</h1>
+      <p class="small" style="margin-top:4px">${c.when}</p>
+      <p class="body" style="margin-top:18px">Tu l’as essayé ? Dis-le à Trace : il apprend de chaque essayage.</p>
+      <div class="spacer"></div>
+      <div class="actions row-2"><button class="btn" data-action="keep" data-i="${i}">Je le garde</button><button class="btn ghost" data-action="giveback" data-i="${i}">Je le retourne</button></div>
+      <p class="tiny center" style="margin:12px 0 4px">Gardé : il rejoint ta garde-robe. Retourné : il va au grenier.</p>`);
+  };
 
   let period = 'Depuis le début';
   SCREENS.bilan = () => {
@@ -904,6 +920,12 @@
         : { name: cc.label + ' scanné' + (cc.fem ? 'e' : ''), meta: 'Scanné en magasin', img: SHOTS.store || STORE_IMG[ct], cat: { tshirt: 'Hauts', chandail: 'Hauts', veste: 'Vestes', jupe: 'Bas', short: 'Bas' }[ct], type: ct });
       state.traces += 1; state.cat = ct; save(); go('ad4?scanned=1');
     }
+    if (a === 'keep' || a === 'giveback') {
+      const [c] = state.cabine.splice(+el.dataset.i, 1); const t = c.type || typeOf(c);
+      const item = { name: c.name.replace(/ · friperie$/, ''), meta: 'Essayé et ' + (a === 'keep' ? 'gardé' : 'retourné'), img: c.img, type: t, cat: { tshirt: 'Hauts', chandail: 'Hauts', veste: 'Vestes' }[t] || 'Bas' };
+      if (a === 'keep') { state.wardrobe.push(item); state.gardes += 1; save(); toast(`« ${item.name} » rejoint ta garde-robe.`); go('garderobe'); }
+      else { state.grenier.unshift(Object.assign(item, { why: 'Retourné après essayage', kind: 'ligne' })); state.laisses += 1; save(); toast(`« ${item.name} » est au grenier.`); go('grenier'); }
+    }
     if (a === 'grfilter') { state.grFilter = el.dataset.f; save(); render(); }
     if (a === 'period') { period = el.dataset.f; render(); }
     if (a === 'trash') { e.preventDefault(); sheet = +el.dataset.i; sheetWhy = WHY[0]; render(); }
@@ -936,7 +958,7 @@
     if (a === 'cabine') {
       const ref = REFS.find(r => r.id === el.dataset.ref);
       const other = !ref, c = CATS.find(x => x.id === state.cmpCat);
-      state.cabine.unshift({ name: SHOTS.store ? 'Pièce photographiée' : other ? c.label + ' en magasin' : 'Pantalon kaki à pinces', img: SHOTS.store || (other ? STORE_IMG[c.id] : IMG.piece), verdict: `${VERDICT[el.dataset.v]} · vs ton ${(other ? el.dataset.name : ref.name).toLowerCase()}`, when: 'À l’instant', ref: other ? '' : ref.id });
+      state.cabine.unshift({ name: SHOTS.store ? 'Pièce photographiée' : other ? c.label + ' en magasin' : 'Pantalon kaki à pinces', img: SHOTS.store || (other ? STORE_IMG[c.id] : IMG.piece), verdict: `${VERDICT[el.dataset.v]} · vs ton ${(other ? el.dataset.name : ref.name).toLowerCase()}`, when: 'À l’instant', ref: other ? '' : ref.id, type: other ? c.id : 'pantalon' });
       save(); go('cabine');
     }
   });
