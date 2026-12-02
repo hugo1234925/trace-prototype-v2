@@ -61,16 +61,14 @@
   }
   function nesting(size, ref) {
     const w = 300, h = 268, cx = w / 2, top = 10, m = MINE[ref];
-    // Écarts entre tailles grossis ×2,5 pour qu'ils restent lisibles à cette échelle
-    const amp = g => { const o = {}; for (const k of ['W', 'H', 'L', 'O']) o[k] = m[k] + (SIZES[g][k] - m[k]) * 2.5; return o; };
-    const grades = GRADED.map(g => {
-      const on = g === size;
-      return `<path d="${pantsPath(amp(g), cx, top)}" fill="${on ? 'rgba(42,77,160,.10)' : 'none'}" stroke="${on ? '#14336B' : '#9AA6BE'}" stroke-width="${on ? 1.6 : 1}" stroke-linejoin="round"/>`;
-    }).join('');
-    const mine = pantsPath(m, cx, top);
-    return `<svg class="nest" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tailles ${GRADED.join(', ')} imbriquées, avec le tracé de ton ${m.name.toLowerCase()} et sa marge">
-      <path d="${mine}" fill="none" stroke="rgba(38,92,242,.16)" stroke-width="${2 * 1 * S * 2}" stroke-linejoin="round"/>
-      ${grades}
+    // Écarts entre la taille et ton vêtement grossis ×2,5 pour qu'ils restent lisibles à cette échelle
+    const amp = {}; for (const k of ['W', 'H', 'L', 'O']) amp[k] = m[k] + (SIZES[size][k] - m[k]) * 2.5;
+    const piece = pantsPath(amp, cx, top), mine = pantsPath(m, cx, top);
+    const pw = amp.H * S, ph = amp.L * S;
+    return `<svg class="nest" viewBox="0 0 ${w} ${h}" role="img" aria-label="Photo du pantalon en taille ${size}, avec le tracé de ton ${m.name.toLowerCase()} et sa marge par-dessus">
+      <defs><clipPath id="cut"><path d="${piece}"/></clipPath></defs>
+      <image href="${PRODUCT.img}" x="${(cx - pw / 2).toFixed(1)}" y="${top}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" preserveAspectRatio="none" clip-path="url(#cut)"/>
+      <path d="${mine}" fill="none" stroke="rgba(38,92,242,.22)" stroke-width="${2 * 1 * S * 2}" stroke-linejoin="round"/>
       <path d="${mine}" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
       <path d="${mine}" fill="none" stroke="#265CF2" stroke-width="2.2" stroke-dasharray="7 5" stroke-linejoin="round"/>
     </svg>`;
@@ -212,12 +210,12 @@
           ${nesting(state.size, state.ref)}
           <div class="grades" role="group" aria-label="Taille affichée">${GRADED.map(g => `<button class="${g === state.size ? 'on' : ''}" data-action="size" data-s="${g}">${g}</button>`).join('')}</div>
         </div>
-        <div class="plegend"><span><i class="l-trace"></i>Ton ${m.name.toLowerCase()}</span><span><i class="l-margin"></i>Ta marge ± 1 cm</span><span><i class="l-size"></i>Taille ${state.size}</span></div>
+        <div class="plegend"><span><i class="l-photo"></i>Le pantalon en ${state.size} (photo)</span><span><i class="l-trace"></i>Ton ${m.name.toLowerCase()} (tracé)</span><span><i class="l-margin"></i>Ta marge ± 1 cm</span></div>
         <div class="pverdict ${r.verdict}" role="status"><small>Taille ${state.size}, comparée à ton ${m.name.toLowerCase()}</small><strong>${VERDICT[r.verdict]}</strong></div>
         <div class="pzones">${r.zones.map(([k, kind, t]) => `<div class="pzone"><b>${k}</b>${badge(kind)}<span>${t}</span></div>`).join('')}</div>
         ${compare(best, state.ref).verdict === 'pass' ? `<p class="tp-lead">Aucune taille de ce pantalon n’a le fit de ton ${m.name.toLowerCase()} : la coupe est différente. La plus proche est la ${best}.</p>` : ''}
         ${state.size !== best ? `<button class="pbtn soft wide" data-action="size" data-s="${best}">Voir la taille ${best}, ${compare(best, state.ref).verdict === 'pass' ? 'la plus proche' : 'conseillée'}</button>` : ''}
-        <p class="fine">Mesures du guide de Maison Sillon (écarts entre tailles grossis pour la lecture). Trace conseille, tu décides : toutes les tailles restent disponibles.</p>
+        <p class="fine">Mesures du guide de Maison Sillon (écarts grossis pour la lecture). Trace conseille, tu décides : toutes les tailles restent disponibles.</p>
       </div>`;
     return browser('maison-sillon.exemple/pantalons/pinces-kaki', page, { panel, badge: state.installed ? best : '', tab: PRODUCT.name + ' · Maison Sillon' });
   };
