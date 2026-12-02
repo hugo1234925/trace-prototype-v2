@@ -83,7 +83,7 @@ Pour modifier un texte, cherche-le dans `js/app.js` : chaque écran y est une fo
 
 ## Partie 2 · le plug-in de navigateur
 
-Ouvre `plugin.html` (ou le bouton « Le plug-in » en haut du panneau). Même direction artistique que l'app. La boutique « Maison Sillon » et ses produits sont fictifs.
+Ouvre `plugin.html` (ou le bouton « Le plug-in » en haut du panneau). Même direction artistique que l'app. La page « Maison Simons » est une maquette d’étude, sans lien avec La Maison Simons : produits, prix et chiffres sont fictifs.
 
 | Scénario | Lien |
 |---|---|

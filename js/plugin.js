@@ -1,6 +1,6 @@
 /* Trace · plug-in navigateur (prototype cliquable)
    Même direction artistique que l'app : blanc et bleu nuit, verre liquide, tracés en pointillé bleu.
-   La boutique « Maison Sillon » et ses produits sont fictifs. */
+   La page « Maison Simons » est une maquette d’'étude : produits, prix et chiffres sont fictifs. */
 (function () {
   'use strict';
 
@@ -31,7 +31,7 @@
   const VERDICT = { take: 'Prends-le', try: 'Essaie-le', pass: 'Passe' };
   // Fiabilité du guide des tailles de chaque boutique (écart entre le guide et les vêtements reçus, rapporté par les utilisateurs de Trace)
   const SHOPS = {
-    sillon: { name: 'Maison Sillon', url: 'maison-sillon.exemple/pantalons/pinces-kaki', level: 'high', bars: 3, label: 'Fiables',
+    sillon: { name: 'Maison Simons', url: 'maison-simons.exemple/pantalons/pinces-kaki', level: 'high', bars: 3, label: 'Fiables',
       detail: 'Les pièces reçues correspondent au guide : écart moyen de 0,5 cm, d’après 412 essayages d’utilisateurs Trace.', returns: 'Retours gratuits sous 30 jours' },
     express: { name: 'Mode Express', url: 'mode-express.exemple/pantalons/pinces-kaki', level: 'low', bars: 1, label: 'Peu fiables',
       detail: 'Le guide est le même pour toute la boutique et les pièces reçues s’en écartent souvent de 3 à 5 cm, d’après 168 essayages.', returns: 'Retours payants · 7,95 $' },
@@ -116,7 +116,7 @@
     return `<div class="win">
       <div class="win-bar">
         <span class="dots"><i></i><i></i><i></i></span>
-        <span class="tab">${opts.tab || 'Maison Sillon'}</span>
+        <span class="tab">${opts.tab || 'Maison Simons'}</span>
       </div>
       <div class="win-tools">
         <span class="nav-btns">${icon('back', 18, '#6B6F7A')}${icon('fwd', 18, '#B5B9C2')}${icon('reload', 17, '#6B6F7A')}</span>
@@ -133,7 +133,7 @@
   function panelHead(sub) {
     return `<header class="tp-head">${logo(30)}<div><b>Trace</b><span>${sub}</span></div><button class="tp-x" data-action="panel" aria-label="Fermer Trace">${icon('close', 18)}</button></header>`;
   }
-  const shopHead = (cart = 0, name = 'Maison Sillon') => `<header class="shop-head"><span class="shop-logo">${name}</span>
+  const shopHead = (cart = 0, name = 'Maison Simons') => `<header class="shop-head"><span class="shop-logo">${name}</span>
     <nav><a>Nouveautés</a><a class="on">Pantalons</a><a>Hauts</a><a>Vestes</a></nav>
     <span class="shop-icons">${icon('heart', 20)}<a href="#/panier" class="cart-ico" aria-label="Panier">${icon('bag', 20)}${cart ? `<i>${cart}</i>` : ''}</a></span></header>`;
 
@@ -185,9 +185,9 @@
           <button class="pbtn" data-action="connect">Connecter</button>
           <p class="fine center">Pas encore de compte ? Crée-le dans l’app Trace.</p>
         </div>`;
-    const page = `<div class="ext-page dim">${shopHead()}<div class="blank-hero"><p class="eyebrow">Maison Sillon</p><h1>Collection automne</h1></div></div>`;
+    const page = `<div class="ext-page dim">${shopHead()}<div class="blank-hero"><p class="eyebrow">Maison Simons</p><h1>Collection automne</h1></div></div>`;
     state.panel = true;
-    return browser('maison-sillon.exemple', page, { overlay: `<div class="pop-anchor">${pop}</div>` });
+    return browser('maison-simons.exemple', page, { overlay: `<div class="pop-anchor">${pop}</div>` });
   };
 
   // 3. Fiche produit + panneau Trace (tailles imbriquées)
@@ -275,7 +275,7 @@
           ${state.removed ? `<div class="tp-win"><div class="pop-ok">${icon('check', 26, '#fff', 2.4)}</div><b>Un retour évité</b><span class="muted">Un colis de moins sur la route. Ton bilan est mis à jour.</span></div>` : ''}
           ${state.cart.length ? `<div class="tp-card size-card keep"><div class="sc-top"><b>Taille ${state.cart[0]}</b><span class="tchip ${compare(state.cart[0], state.ref).verdict}">${VERDICT[compare(state.cart[0], state.ref).verdict]}</span></div><span class="muted">Comparée à ton ${MINE[state.ref].name.toLowerCase()}</span></div>` : ''}
         </div>`;
-    return browser('maison-sillon.exemple/panier', page, { panel, badge: two ? '2' : '', tab: 'Panier · Maison Sillon' });
+    return browser('maison-simons.exemple/panier', page, { panel, badge: two ? '2' : '', tab: 'Panier · Maison Simons' });
   };
 
   // 5. Commande confirmée : la suite dans l'app
@@ -290,7 +290,7 @@
         <div class="tp-card row-card">${icon('box', 22, '#2A4DA0')}<div><b>Il ne me va pas</b><span class="muted">Tu le retournes : il va au grenier avec la raison, pour mieux conseiller la prochaine fois.</span></div></div>
         <a class="pbtn soft wide" href="index.html#/cabine">Ouvrir Ma cabine dans l’app</a>
       </div>`;
-    return browser('maison-sillon.exemple/commande/confirmee', page, { panel, tab: 'Commande confirmée · Maison Sillon' });
+    return browser('maison-simons.exemple/commande/confirmee', page, { panel, tab: 'Commande confirmée · Maison Simons' });
   };
 
   // 6. Boutique sans guide des tailles : Trace reste honnête
