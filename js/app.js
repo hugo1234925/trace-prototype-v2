@@ -449,7 +449,10 @@
         const card = w.link ? `<a class="card wcard" href="#/${w.link}">${inner}</a>` : `<div class="card wcard">${inner}</div>`;
         return `<div class="wcard-wrap">${card}<button class="mini-glass" data-action="trash" data-i="${i}" aria-label="Mettre « ${esc(w.name)} » au grenier">${icon('trash', 16)}</button></div>`;
       }).join('')}</div>` : '<p class="small center" style="margin-top:30px">Rien dans cette catégorie.</p>'}
-`, 'home') + (w ? `<div class="veil" data-action="closesheet"></div>
+`, 'home') + (w ? sheetHtml(w) : '');
+  };
+  function sheetHtml(w) {
+    return `<div class="veil" data-action="closesheet"></div>
       <div class="sheet" role="dialog" aria-modal="true" aria-label="Mettre au grenier">
         <i class="grab"></i>
         <h2>Mettre « ${esc(w.name)} » au grenier ?</h2>
@@ -458,8 +461,8 @@
         <div class="stack gap-8" style="margin:10px 0 18px" role="radiogroup">${WHY.map(r => `<button class="radio-row" role="radio" aria-checked="${sheetWhy === r}" data-action="why" data-v="${esc(r)}"><i></i>${r}</button>`).join('')}</div>
         <button class="btn" data-action="archive">Mettre au grenier</button>
         <button class="link-btn" data-action="closesheet">Annuler</button>
-      </div>` : '');
-  };
+      </div>`;
+  }
 
   SCREENS.grenier = () => {
     const f = state.grFilter;
@@ -497,7 +500,7 @@
     </div>
     <p class="small" style="margin:14px 0">Trace compare d’abord ces zones. Porté depuis 2023 : s’il s’use, sa trace reste.</p>
     <div class="card" style="padding:14px;font-size:12px;font-weight:500">Entretien : à l’envers, eau froide, séchage à l’air.</div>
-    <div class="actions"><a class="btn soft" href="#/verif">Modifier</a></div>`, 'home');
+    <div class="actions"><a class="btn soft" href="#/verif">Modifier</a>${state.wardrobe.some(w => w.link === 'fiche') ? `<button class="btn ghost" data-action="trash" data-i="${state.wardrobe.findIndex(w => w.link === 'fiche')}">${icon('box', 18)}Mettre au grenier</button>` : ''}</div>`, 'home') + (sheet !== null && state.wardrobe[sheet] ? sheetHtml(state.wardrobe[sheet]) : '');
 
   /* --- Ajouter un vêtement --- */
   function catPicker(key, head, title, sub, next) {
@@ -827,7 +830,7 @@
     const prev = app.querySelector('.screen');
     const keep = lastRoute.split('?')[0] === key && prev ? prev.scrollTop : 0;
     const refsScroll = prev && prev.querySelector('.refs') ? prev.querySelector('.refs').scrollLeft : 0;
-    if (key !== 'garderobe') sheet = null;
+    if (key !== 'garderobe' && key !== 'fiche') sheet = null;
     app.innerHTML = SCREENS[key](params);
     const scr = app.querySelector('.screen');
     if (keep) { scr.scrollTop = keep; scr.style.animation = 'none'; const r = scr.querySelector('.refs'); if (r) r.scrollLeft = refsScroll; }
