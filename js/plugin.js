@@ -15,6 +15,9 @@
   const MINE = {
     jean: { name: 'Jean droit brun', img: 'img/jean-droit.jpg', W: 39.5, H: 52, L: 104, O: 21 },
     chino: { name: 'Pantalon à pinces brun', img: 'img/chino-beige.jpg', W: 40.5, H: 53, L: 101, O: 20 },
+    noir: { name: 'Jean noir', img: 'img/jean-noir.jpg', W: 38, H: 50.5, L: 102, O: 19 },
+    large: { name: 'Pantalon large brun', img: 'img/cargo.jpg', W: 41.5, H: 55, L: 104, O: 24 },
+    gris: { name: 'Jean gris', img: 'img/jogging.jpg', W: 39, H: 51.5, L: 103, O: 21 },
   };
   const SIZES = {
     '30': { W: 37, H: 49.5, L: 102, O: 20 },
@@ -45,7 +48,8 @@
   }
   function bestSize(ref) {
     const rank = { take: 0, try: 1, pass: 2 };
-    return Object.keys(SIZES).sort((a, b) => rank[compare(a, ref).verdict] - rank[compare(b, ref).verdict])[0];
+    const gap = sz => { const a = SIZES[sz], m = MINE[ref]; return Math.abs(a.W - m.W) * 2 + Math.abs(a.H - m.H) * 2 + Math.abs(a.L - m.L) + Math.abs(a.O - m.O) * 2; };
+    return Object.keys(SIZES).sort((a, b) => (rank[compare(a, ref).verdict] - rank[compare(b, ref).verdict]) || gap(a) - gap(b))[0];
   }
 
   /* ---------- Dessin ---------- */
@@ -196,14 +200,14 @@
           <p class="muted">Couleur : ${PRODUCT.color}</p>
           <div class="size-row"><span>Taille (tour de taille, po)</span><a class="link" data-action="panel">Guide des tailles</a></div>
           <div class="sizes">${sizes}</div>
-          ${state.installed ? `<button class="trace-hint" data-action="panel">${logo(20)}<span>La <b>${best}</b> te va comme ton ${m.name.toLowerCase()}</span>${icon('fwd', 16)}</button>` : ''}
+          ${state.installed ? `<button class="trace-hint" data-action="panel">${logo(20)}<span>${compare(best, state.ref).verdict === 'pass' ? `Aucune taille n’a le fit de ton ${m.name.toLowerCase()}` : `La <b>${best}</b> te va comme ton ${m.name.toLowerCase()}`}</span>${icon('fwd', 16)}</button>` : ''}
           <button class="pbtn wide" data-action="add-cart">Ajouter au panier · ${state.size}</button>
           <p class="fine">${PRODUCT.material} · Retours gratuits sous 30 jours</p>
         </div>
       </div>`;
     const panel = `${panelHead('Comparé à tes pantalons')}
       <div class="tp-body">
-        <div class="tp-refs" role="radiogroup" aria-label="Vêtement de référence">${Object.entries(MINE).map(([k, v]) => `<button class="tp-ref" role="radio" aria-checked="${k === state.ref}" data-action="ref" data-r="${k}"><span><img src="${v.img}" alt=""></span>${v.name}</button>`).join('')}</div>
+        <div class="tp-refs" role="radiogroup" aria-label="Vêtement de référence · fais défiler">${Object.entries(MINE).map(([k, v]) => `<button class="tp-ref" role="radio" aria-checked="${k === state.ref}" data-action="ref" data-r="${k}"><span><img src="${v.img}" alt=""></span>${v.name}</button>`).join('')}</div>
         <div class="tp-card nest-card">
           ${nesting(state.size, state.ref)}
           <div class="grades" role="group" aria-label="Taille affichée">${GRADED.map(g => `<button class="${g === state.size ? 'on' : ''}" data-action="size" data-s="${g}">${g}</button>`).join('')}</div>
@@ -211,7 +215,8 @@
         <div class="plegend"><span><i class="l-trace"></i>Ton ${m.name.toLowerCase()}</span><span><i class="l-margin"></i>Ta marge ± 1 cm</span><span><i class="l-size"></i>Taille ${state.size}</span></div>
         <div class="pverdict ${r.verdict}" role="status"><small>Taille ${state.size}, comparée à ton ${m.name.toLowerCase()}</small><strong>${VERDICT[r.verdict]}</strong></div>
         <div class="pzones">${r.zones.map(([k, kind, t]) => `<div class="pzone"><b>${k}</b>${badge(kind)}<span>${t}</span></div>`).join('')}</div>
-        ${state.size !== best ? `<button class="pbtn soft wide" data-action="size" data-s="${best}">Voir la taille ${best}, conseillée</button>` : ''}
+        ${compare(best, state.ref).verdict === 'pass' ? `<p class="tp-lead">Aucune taille de ce pantalon n’a le fit de ton ${m.name.toLowerCase()} : la coupe est différente. La plus proche est la ${best}.</p>` : ''}
+        ${state.size !== best ? `<button class="pbtn soft wide" data-action="size" data-s="${best}">Voir la taille ${best}, ${compare(best, state.ref).verdict === 'pass' ? 'la plus proche' : 'conseillée'}</button>` : ''}
         <p class="fine">Mesures du guide de Maison Sillon (écarts entre tailles grossis pour la lecture). Trace conseille, tu décides : toutes les tailles restent disponibles.</p>
       </div>`;
     return browser('maison-sillon.exemple/pantalons/pinces-kaki', page, { panel, badge: state.installed ? best : '', tab: PRODUCT.name + ' · Maison Sillon' });
