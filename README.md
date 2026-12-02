@@ -41,6 +41,7 @@ comme sur ordinateur, sans installation ni dépendance (HTML, CSS et JavaScript 
 | Accueil vide | `#/vide` |
 | Ajouter un vêtement | `#/cat` |
 | Ajouter par l’étiquette | `#/ad1` |
+| Comparer : choisir le type | `#/cmpcat` |
 | Comparer en magasin | `#/scan` |
 | Aucune correspondance (Passe) | `#/aucun` |
 | Aucun vêtement de ce type | `#/cp2` |

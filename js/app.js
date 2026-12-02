@@ -73,12 +73,32 @@
   const VERDICT = { take: 'Prends-le', try: 'Essaie-le', pass: 'Passe' };
 
   const WARDROBE = [
-    { name: 'Jean droit', meta: 'Bas · coton · peu extensible', img: IMG.jean, cat: 'Bas', link: 'fiche' },
-    { name: 'T-shirt noir', meta: 'Haut · coton · extensible', img: IMG.tshirt, cat: 'Hauts' },
-    { name: 'Chandail gris', meta: 'Haut · laine · extensible', img: IMG.marine, cat: 'Hauts' },
-    { name: 'Chino beige', meta: 'Bas · coton · solide', img: IMG.chino, cat: 'Bas' },
-    { name: 'Chemise', meta: 'Haut · lin · solide', img: IMG.demizip, cat: 'Hauts' },
-    { name: 'Veste en jean', meta: 'Veste · denim · solide', img: IMG.surchemise, cat: 'Vestes' },
+    { name: 'Jean droit', meta: 'Bas · coton · peu extensible', img: IMG.jean, cat: 'Bas', type: 'pantalon', link: 'fiche' },
+    { name: 'T-shirt noir', meta: 'Haut · coton · extensible', img: IMG.tshirt, cat: 'Hauts', type: 'tshirt' },
+    { name: 'Chandail gris', meta: 'Haut · laine · extensible', img: IMG.marine, cat: 'Hauts', type: 'chandail' },
+    { name: 'Chino beige', meta: 'Bas · coton · solide', img: IMG.chino, cat: 'Bas', type: 'pantalon' },
+    { name: 'Chemise', meta: 'Haut · lin · solide', img: IMG.demizip, cat: 'Hauts', type: 'chandail' },
+    { name: 'Veste en jean', meta: 'Veste · denim · solide', img: IMG.surchemise, cat: 'Vestes', type: 'veste' },
+  ];
+
+  // Type précis d'un vêtement de la garde-robe (anciens états sans « type »)
+  function typeOf(w) {
+    if (w.type) return w.type;
+    const n = w.name.toLowerCase();
+    if (/t-shirt|tshirt/.test(n)) return 'tshirt';
+    if (/jupe|robe/.test(n)) return 'jupe';
+    if (/short/.test(n)) return 'short';
+    return { Hauts: 'chandail', Bas: 'pantalon', Vestes: 'veste' }[w.cat] || 'pantalon';
+  }
+  // Pièce d'exemple en magasin quand la caméra n'est pas disponible
+  const STORE_IMG = { tshirt: IMG.tshirt, chandail: IMG.marine, veste: IMG.bomber, jupe: IMG.piece, short: IMG.piece };
+  const TOP_ZONES = [
+    [['Épaules', 'ok', '= 0 cm'], ['Poitrine', 'ok', '+1 cm · dans ta marge'], ['Taille', 'ok', '= 0 cm'], ['Manches', 'minor', '+2 cm · se replient'], ['Longueur', 'minor', '+1 cm']],
+    [['Épaules', 'warn', '−2 cm · plus étroit'], ['Poitrine', 'ok', '= 0 cm'], ['Taille', 'ok', '= 0 cm'], ['Manches', 'warn', '−3 cm · plus courtes'], ['Longueur', 'ok', '= 0 cm']],
+  ];
+  const BOTTOM_ZONES = [
+    [['Taille', 'ok', '= 0 cm'], ['Hanches', 'ok', '+1 cm · dans ta marge'], ['Longueur', 'minor', '+2 cm']],
+    [['Taille', 'warn', '−2 cm · plus serré'], ['Hanches', 'ok', '= 0 cm'], ['Longueur', 'warn', '−3 cm · plus court']],
   ];
 
   /* ------------------------------------------------------------------ */
@@ -91,6 +111,7 @@
     gardes: 3,
     laisses: 4,
     cat: 'pantalon',
+    cmpCat: 'pantalon',
     filter: 'Tout',
     wardrobe: WARDROBE,
     grenier: [
@@ -170,7 +191,7 @@
     const home = state.hasWardrobe ? 'accueil' : 'vide';
     return `<nav class="nav" aria-label="Navigation principale">
       <a href="#/${home}" ${active === 'home' ? 'aria-current="page"' : ''}>${icon('home', 22)}<span>Accueil</span></a>
-      <a href="#/scan" class="compare ${state.hasWardrobe ? '' : 'disabled'}" ${active === 'compare' ? 'aria-current="page"' : ''} aria-label="Comparer">
+      <a href="#/cmpcat" class="compare ${state.hasWardrobe ? '' : 'disabled'}" ${active === 'compare' ? 'aria-current="page"' : ''} aria-label="Comparer">
         <span class="orb">${icon('scan', 24, '#fff', 2)}</span><span>Comparer</span></a>
       <a href="#/cat" ${active === 'add' ? 'aria-current="page"' : ''}>${icon('plus', 22)}<span>Ajouter</span></a>
     </nav>`;
@@ -471,16 +492,22 @@
     <div class="actions"><a class="btn soft" href="#/verif">Modifier</a></div>`, 'home');
 
   /* --- Ajouter un vêtement --- */
-  SCREENS.cat = () => screen('', `
-    ${stepbar(state.hasWardrobe ? 'accueil' : 'vide', 1, 'close')}
-    <h1 class="title-l">Quel type de vêtement ?</h1>
-    <p class="small" style="font-size:14px;margin:8px 0 24px">Choisis un vêtement qui te va parfaitement. Les repères de mesure changent selon le type.</p>
+  function catPicker(key, head, title, sub, next) {
+    return screen('', `
+    ${head}
+    <h1 class="title-l">${title}</h1>
+    <p class="small" style="font-size:14px;margin:8px 0 24px">${sub}</p>
     <div class="grid-2" role="group" aria-label="Type de vêtement">
-      ${CATS.map(c => `<button class="cat-tile" aria-pressed="${state.cat === c.id}" data-action="cat" data-c="${c.id}">
-        <span class="ic">${shape(c.id, 46, state.cat === c.id ? '#fff' : '#2A4DA0')}</span>${c.label}</button>`).join('')}
+      ${CATS.map(c => `<button class="cat-tile" aria-pressed="${state[key] === c.id}" data-action="cat" data-k="${key}" data-c="${c.id}">
+        <span class="ic">${shape(c.id, 46, state[key] === c.id ? '#fff' : '#2A4DA0')}</span>${c.label}</button>`).join('')}
     </div>
     <div class="spacer"></div>
-    <div class="actions"><a class="btn" href="#/photo">Continuer</a></div>`);
+    <div class="actions"><a class="btn" href="#/${next}">Continuer</a></div>`);
+  }
+  SCREENS.cat = () => catPicker('cat', stepbar(state.hasWardrobe ? 'accueil' : 'vide', 1, 'close'),
+    'Quel type de vêtement ?', 'Choisis un vêtement qui te va parfaitement. Les repères de mesure changent selon le type.', 'photo');
+  SCREENS.cmpcat = () => catPicker('cmpCat', `<header class="topbar">${back(state.hasWardrobe ? 'accueil' : 'vide', 'close')}</header>`,
+    'Que veux-tu comparer ?', 'Choisis le type de pièce que tu as en main. Trace la compare à tes vêtements du même type.', 'scan');
 
   function guideShape(catId, w = 200, h = 210) {
     const pants = catId === 'pantalon';
@@ -561,7 +588,7 @@
 
   SCREENS.ad4 = params => screen('', `
     <div class="big-icon dark">${icon('check', 44, '#fff', 2.4)}</div>
-    <h1 class="title-xl center">${params && params.get('scanned') ? 'Pantalon kaki à pinces ajouté' : curCat().item + ' ajouté' + (curCat().fem ? 'e' : '')}</h1>
+    <h1 class="title-xl center">${params && params.get('scanned') ? state.wardrobe[state.wardrobe.length - 1].name + ' ajouté' : curCat().item + ' ajouté' + (curCat().fem ? 'e' : '')}</h1>
     <p class="body center" style="margin-top:12px">${curCat().fem ? 'Elle' : 'Il'} sert maintenant de repère pour comparer ${curCat().plural.replace('les ', 'tous les ').replace('tous les vestes', 'toutes les vestes').replace('tous les jupes', 'toutes les jupes')}.</p>
     <div class="spacer"></div>
     <div class="actions"><a class="btn" href="#/garderobe">Voir ma garde-robe</a><a class="btn ghost" href="#/cat">Ajouter un autre vêtement</a></div>`);
@@ -569,18 +596,52 @@
   /* --- Comparer en magasin --- */
   SCREENS.scan = params => {
     const code = params && params.get('mode') === 'code';
+    const c = CATS.find(x => x.id === state.cmpCat) || CATS[2];
+    const have = state.wardrobe.filter(w => typeOf(w) === c.id).length;
+    const to = !have ? 'cp2' : 'resultat';
     const T = code
-      ? { intro: 'Vise le code produit sur l’étiquette ou la boîte. Trace retrouve la pièce et la compare à tous tes vêtements du même type.', label: 'Scanner le code produit', msg: 'Recherche du produit…' }
-      : { intro: 'Prends la pièce en photo, tenue devant toi. Trace la compare à tous tes vêtements du même type.', label: 'Comparer', msg: 'Comparaison avec tes pantalons…' };
+      ? { intro: `Vise le code produit sur l’étiquette ou la boîte. Trace retrouve la pièce et la compare à tous ${c.plural.replace(/^les /, 'tes ')}.`, label: 'Scanner le code produit', msg: 'Recherche du produit…' }
+      : { intro: `Prends la pièce en photo, tenue devant toi. Trace la compare à tous ${c.plural.replace(/^les /, 'tes ')}.`, label: 'Comparer', msg: `Comparaison avec ${c.plural.replace(/^les /, 'tes ')}…` };
+    const mode = code ? '?mode=code' : '';
     return screen('white', `
-    <header class="topbar">${back(state.hasWardrobe ? 'accueil' : 'vide', 'close')}</header>
-    ${camView(guideShape('pantalon', 210, 220), 440, `<div class="seg on-cam" role="tablist"><a role="tab" ${code ? '' : 'aria-current="true"'} href="#/scan">Vêtement</a><a role="tab" ${code ? 'aria-current="true"' : ''} href="#/scan?mode=code">Code produit</a></div>`)}
+    <header class="topbar">${back('cmpcat')}<a class="pill-glass" href="#/cmpcat" style="margin:0 0 0 auto">${shape(c.id, 18, '#2A4DA0', false)}${c.label}</a></header>
+    ${camView(guideShape(c.id, 210, 220), 440, `<div class="seg on-cam" role="tablist"><a role="tab" ${code ? '' : 'aria-current="true"'} href="#/scan">Vêtement</a><a role="tab" ${code ? 'aria-current="true"' : ''} href="#/scan?mode=code">Code produit</a></div>`)}
     <div class="spacer"></div>
     <p style="font-size:14px;font-weight:500;line-height:1.45;margin:0 0 16px">${T.intro}</p>
-    <button class="shutter" aria-label="${T.label}" data-action="shoot" data-shot="store" data-to="resultat" data-msg="${T.msg}"></button>`);
+    <button class="shutter" aria-label="${T.label}" data-action="shoot" data-shot="store" data-to="${to}" data-msg="${T.msg}"></button>`);
   };
 
+  function resultOther(params) {
+    const c = CATS.find(x => x.id === state.cmpCat);
+    const refs = state.wardrobe.filter(w => typeOf(w) === c.id);
+    const i = Math.min(refs.length - 1, Math.max(0, +(params.get('i') || 0)));
+    const ref = refs[i];
+    const verdict = i % 2 ? 'try' : 'take';
+    const top = !['jupe', 'short'].includes(c.id);
+    const zones = (top ? TOP_ZONES : BOTTOM_ZONES)[i % 2];
+    const nm = ref.name.toLowerCase(), pl = c.plural.replace(/^les /, 'tes ');
+    const buttons = `<button class="btn" data-action="decide" data-d="take">Je le prends</button><button class="btn ghost" data-action="decide" data-d="pass">Je passe</button>`;
+    const clip = `clip-path:path('${scalePath(SHAPE[c.id].split(' M')[0], 200 / 64, 200 / 64)}')`;
+    return screen('', `
+      ${topbar('scan', 'Résultat', '<span class="chip sm" style="font-weight:500">Confiance moyenne · ± 1 cm</span>')}
+      <div class="bubble">Proche de ${Math.ceil(refs.length / 2)} de ${pl.replace(/^tes /, 'tes ' + refs.length + ' ')}</div>
+      <div class="card trace-card"><div class="trace-other">
+        <img src="${SHOTS.store || STORE_IMG[c.id]}" alt="Pièce photographiée en magasin" style="${SHOTS.store ? clip : ''}">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="${SHAPE[c.id]}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" opacity=".95"/><path d="${SHAPE[c.id]}" fill="none" stroke="#265CF2" stroke-width=".8" stroke-dasharray="2.4 1.7" stroke-linejoin="round"/></svg>
+      </div></div>
+      <div class="legend" aria-hidden="true"><span><i class="photo"></i>Pièce en magasin (photo)</span><span><i class="trace"></i>Ton ${nm} (tracé)</span></div>
+      <div class="verdict ${verdict}" role="status"><small>Notre avis, comparé à ton ${nm}</small><strong>${VERDICT[verdict]}</strong></div>
+      <p style="font-size:13px;font-weight:600;margin:18px 0 10px">Comparé à tous ${pl} · fais défiler</p>
+      <div class="refs" role="group" aria-label="Choisir le vêtement de référence">
+        ${refs.map((r, j) => `<a class="card ref" href="#/resultat?i=${j}" aria-pressed="${j === i}" data-keep-scroll><div class="ph">${photo(r.img)}</div><b>${r.name}</b></a>`).join('')}
+      </div>
+      <h2 style="font-size:15px;margin:22px 0 12px">Comparé avec ton ${nm}</h2>
+      <div class="zones">${zones.map(([k, kind, t]) => `<div class="zone"><b>${k}</b>${badge(kind)}<span>${t}</span></div>`).join('')}</div>
+      <div class="actions row-2">${buttons}</div>
+      <button class="btn soft" style="margin-top:12px" data-action="cabine" data-ref="" data-name="${esc(ref.name)}" data-v="${verdict}">Ajouter à ma cabine</button>`);
+  }
   function result(noMatch, params) {
+    if (state.cmpCat && state.cmpCat !== 'pantalon' && !noMatch) return resultOther(params);
     const i = Math.max(0, REFS.findIndex(r => r.id === params.get('ref')));
     const ref = REFS[i];
     const verdict = noMatch ? 'pass' : ref.verdict;
@@ -613,14 +674,17 @@
   SCREENS.resultat = p => result(false, p);
   SCREENS.aucun = p => result(true, p);
 
-  SCREENS.cp2 = () => screen('', `
+  SCREENS.cp2 = () => {
+    const c = CATS.find(x => x.id === state.cmpCat) || CATS[2];
+    const un = c.fem ? 'une' : 'un', lbl = c.label.toLowerCase();
+    return screen('', `
     <header class="topbar">${back('scan')}</header>
-    <div class="card" style="width:200px;height:200px;margin:10px auto 26px;display:flex;align-items:center;justify-content:center">
-      <div class="frame-dashed" style="width:120px;height:140px;border-width:1.5px;border-radius:18px;display:flex;justify-content:center;padding:10px">${photo(IMG.jean)}</div></div>
-    <h1 class="title-m center">Tu n’as pas encore de pantalon préféré</h1>
-    <p class="body center" style="margin-top:14px">Trace compare une pièce à tes vêtements du même type. Ajoute un pantalon qui te va bien, puis reviens.</p>
+    <div class="card" style="width:200px;height:200px;margin:10px auto 26px;display:flex;align-items:center;justify-content:center">${shape(c.id, 130, '#2A4DA0')}</div>
+    <h1 class="title-m center">Tu n’as pas encore de ${lbl} préféré${c.fem ? 'e' : ''}</h1>
+    <p class="body center" style="margin-top:14px">Trace compare une pièce à tes vêtements du même type. Ajoute ${un} ${lbl} qui te va bien, puis reviens.</p>
     <div class="spacer"></div>
-    <div class="actions"><a class="btn" href="#/cat" data-action="setcat" data-c="pantalon">Ajouter un pantalon</a><a class="btn ghost" href="#/accueil">Voir la fiche sans comparer</a></div>`);
+    <div class="actions"><a class="btn" href="#/cat" data-action="setcat" data-c="${c.id}">Ajouter ${un} ${lbl}</a><a class="btn ghost" href="#/cmpcat">Comparer un autre type</a></div>`);
+  };
 
   SCREENS.cp3 = () => screen('white', `
     <header class="topbar">${back('scan')}</header>
@@ -824,8 +888,10 @@
     if (a === 'toggle') { const i = +el.dataset.i; state.toggles[i] = !state.toggles[i]; el.setAttribute('aria-checked', state.toggles[i]); save(); }
     if (a === 'filter') { state.filter = el.dataset.f; save(); render(); }
     if (a === 'addscanned') {
-      state.wardrobe.push({ name: 'Pantalon kaki à pinces', meta: 'Bas · scanné en magasin', img: SHOTS.store || IMG.piece, cat: 'Bas' });
-      state.traces += 1; state.cat = 'pantalon'; save(); go('ad4?scanned=1');
+      const ct = state.cmpCat || 'pantalon', cc = CATS.find(x => x.id === ct);
+      state.wardrobe.push(ct === 'pantalon' ? { name: 'Pantalon kaki à pinces', meta: 'Bas · scanné en magasin', img: SHOTS.store || IMG.piece, cat: 'Bas', type: 'pantalon' }
+        : { name: cc.label + ' scanné' + (cc.fem ? 'e' : ''), meta: 'Scanné en magasin', img: SHOTS.store || STORE_IMG[ct], cat: { tshirt: 'Hauts', chandail: 'Hauts', veste: 'Vestes', jupe: 'Bas', short: 'Bas' }[ct], type: ct });
+      state.traces += 1; state.cat = ct; save(); go('ad4?scanned=1');
     }
     if (a === 'grfilter') { state.grFilter = el.dataset.f; save(); render(); }
     if (a === 'period') { period = el.dataset.f; render(); }
@@ -841,7 +907,7 @@
       state.wardrobe.push(w); save(); render(); toast(`« ${g.name} » est de retour dans ta garde-robe.`);
     }
     if (a === 'like') { const k = el.dataset.k; state.likes[k] = !state.likes[k]; save(); render(); }
-    if (a === 'cat') { state.cat = el.dataset.c; save(); render(); }
+    if (a === 'cat') { state[el.dataset.k || 'cat'] = el.dataset.c; save(); render(); }
     if (a === 'toast') { toast(el.dataset.msg); }
     if (a === 'shoot') {
       if (el.dataset.shot) { const img = capture(); if (img) SHOTS[el.dataset.shot] = img; }
@@ -858,7 +924,8 @@
     }
     if (a === 'cabine') {
       const ref = REFS.find(r => r.id === el.dataset.ref);
-      state.cabine.unshift({ name: SHOTS.store ? 'Pièce photographiée' : 'Pantalon kaki à pinces', img: SHOTS.store || IMG.piece, verdict: `${VERDICT[el.dataset.v]} · vs ton ${ref.name.toLowerCase()}`, when: 'À l’instant', ref: ref.id });
+      const other = !ref, c = CATS.find(x => x.id === state.cmpCat);
+      state.cabine.unshift({ name: SHOTS.store ? 'Pièce photographiée' : other ? c.label + ' en magasin' : 'Pantalon kaki à pinces', img: SHOTS.store || (other ? STORE_IMG[c.id] : IMG.piece), verdict: `${VERDICT[el.dataset.v]} · vs ton ${(other ? el.dataset.name : ref.name).toLowerCase()}`, when: 'À l’instant', ref: other ? '' : ref.id });
       save(); go('cabine');
     }
   });
@@ -872,6 +939,7 @@
     ['vide', 'Accueil vide', 'après l’onboarding'],
     ['cat', 'Ajouter un vêtement', '3 étapes'],
     ['photo?mode=tag', 'Ajouter par l’étiquette', ''],
+    ['cmpcat', 'Comparer : choisir le type', ''],
     ['scan', 'Comparer en magasin', 'résultat jean droit'],
     ['aucun', 'Aucune correspondance', 'verdict Passe'],
     ['cp2', 'Aucun vêtement de ce type', ''],
