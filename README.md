@@ -89,7 +89,8 @@ Ouvre `plugin.html` (ou le bouton « Le plug-in » en haut du panneau). Même di
 |---|---|
 | Installer le plug-in | `plugin.html#/installer` |
 | Relier à l'app | `plugin.html#/connexion` |
-| Fiche produit : tailles imbriquées et marge | `plugin.html#/produit` |
+| Fiche produit : tailles fiables | `plugin.html#/produit` |
+| Boutique aux tailles peu fiables | `plugin.html#/peufiable` |
 | Panier : deux tailles, un seul fit | `plugin.html#/panier` |
 | Commande confirmée : la suite dans l'app | `plugin.html#/commande` |
 | Boutique sans guide des tailles | `plugin.html#/sansguide` |

@@ -29,6 +29,13 @@
   const GRADED = ['31', '32', '33'];
   const PRODUCT = { name: 'Pantalon à pinces', color: 'Kaki', price: '98,00 $', img: 'img/piece-magasin.jpg', material: '98 % coton, 2 % élasthanne' };
   const VERDICT = { take: 'Prends-le', try: 'Essaie-le', pass: 'Passe' };
+  // Fiabilité du guide des tailles de chaque boutique (écart entre le guide et les vêtements reçus, rapporté par les utilisateurs de Trace)
+  const SHOPS = {
+    sillon: { name: 'Maison Sillon', url: 'maison-sillon.exemple/pantalons/pinces-kaki', level: 'high', bars: 3, label: 'Fiables',
+      detail: 'Les pièces reçues correspondent au guide : écart moyen de 0,5 cm, d’après 412 essayages d’utilisateurs Trace.', returns: 'Retours gratuits sous 30 jours' },
+    express: { name: 'Mode Express', url: 'mode-express.exemple/pantalons/pinces-kaki', level: 'low', bars: 1, label: 'Peu fiables',
+      detail: 'Le guide est le même pour toute la boutique et les pièces reçues s’en écartent souvent de 3 à 5 cm, d’après 168 essayages.', returns: 'Retours payants · 7,95 $' },
+  };
 
   function compare(size, ref) {
     const s = SIZES[size], m = MINE[ref];
@@ -184,10 +191,11 @@
   };
 
   // 3. Fiche produit + panneau Trace (tailles imbriquées)
-  SCREENS.produit = () => {
+  function productPage(shopKey) {
+    const shop = SHOPS[shopKey], sure = shop.level !== 'low';
     const best = bestSize(state.ref), r = compare(state.size, state.ref), m = MINE[state.ref];
-    const sizes = Object.keys(SIZES).map(s => `<button class="size ${s === state.size ? 'on' : ''}" data-action="size" data-s="${s}" aria-pressed="${s === state.size}">${s}${s === best && state.installed ? '<i class="dot" title="Conseillée par Trace"></i>' : ''}</button>`).join('');
-    const page = `${shopHead(state.cart ? state.cart.length : 0)}
+    const sizes = Object.keys(SIZES).map(s => `<button class="size ${s === state.size ? 'on' : ''}" data-action="size" data-s="${s}" aria-pressed="${s === state.size}">${s}${s === best && state.installed && sure ? '<i class="dot" title="Conseillée par Trace"></i>' : ''}</button>`).join('');
+    const page = `${shopHead(state.cart ? state.cart.length : 0, shop.name)}
       <div class="pdp">
         <div class="gallery"><div class="main-img"><img src="${PRODUCT.img}" alt="${PRODUCT.name} ${PRODUCT.color}"></div>
           <div class="thumbs">${[0, 1, 2].map(i => `<span class="${i ? '' : 'on'}"><img src="${PRODUCT.img}" alt="" style="${i ? `transform:scale(${1.4 + i * .3});object-position:${i === 1 ? 'top' : 'bottom'}` : ''}"></span>`).join('')}</div></div>
@@ -198,27 +206,38 @@
           <p class="muted">Couleur : ${PRODUCT.color}</p>
           <div class="size-row"><span>Taille (tour de taille, po)</span><a class="link" data-action="panel">Guide des tailles</a></div>
           <div class="sizes">${sizes}</div>
-          ${state.installed ? `<button class="trace-hint" data-action="panel">${logo(20)}<span>${compare(best, state.ref).verdict === 'pass' ? `Aucune taille n’a le fit de ton ${m.name.toLowerCase()}` : `La <b>${best}</b> te va comme ton ${m.name.toLowerCase()}`}</span>${icon('fwd', 16)}</button>` : ''}
+          ${state.installed ? `<button class="trace-hint" data-action="panel">${logo(20)}<span>${!sure ? 'Tailles peu fiables : Trace ne peut pas comparer exactement' : compare(best, state.ref).verdict === 'pass' ? `Aucune taille n’a le fit de ton ${m.name.toLowerCase()}` : `La <b>${best}</b> te va comme ton ${m.name.toLowerCase()}`}</span>${icon('fwd', 16)}</button>` : ''}
           <button class="pbtn wide" data-action="add-cart">Ajouter au panier · ${state.size}</button>
-          <p class="fine">${PRODUCT.material} · Retours gratuits sous 30 jours</p>
+          <p class="fine">${PRODUCT.material} · ${shop.returns}</p>
         </div>
       </div>`;
     const panel = `${panelHead('Comparé à tes pantalons')}
       <div class="tp-body">
         <div class="tp-refs" role="radiogroup" aria-label="Vêtement de référence · fais défiler">${Object.entries(MINE).map(([k, v]) => `<button class="tp-ref" role="radio" aria-checked="${k === state.ref}" data-action="ref" data-r="${k}"><span><img src="${v.img}" alt=""></span>${v.name}</button>`).join('')}</div>
+        <div class="tp-card rel ${shop.level}">
+          <div class="rel-top">${icon(sure ? 'shield' : 'info', 20, sure ? '#2A4DA0' : '#8A5A00')}<b>Tailles de ${shop.name}</b><span class="rel-tag">${shop.label}</span></div>
+          <div class="rel-meter" aria-hidden="true">${[1, 2, 3].map(i => `<i class="${i <= shop.bars ? 'on' : ''}"></i>`).join('')}</div>
+          <span class="muted">${shop.detail}</span>
+        </div>
         <div class="tp-card nest-card">
           ${nesting(state.size, state.ref)}
           <div class="grades" role="group" aria-label="Taille affichée">${GRADED.map(g => `<button class="${g === state.size ? 'on' : ''}" data-action="size" data-s="${g}">${g}</button>`).join('')}</div>
         </div>
         <div class="plegend"><span><i class="l-photo"></i>Le pantalon en ${state.size} (photo)</span><span><i class="l-trace"></i>Ton ${m.name.toLowerCase()} (tracé)</span><span><i class="l-margin"></i>Ta marge ± 1 cm</span></div>
-        <div class="pverdict ${r.verdict}" role="status"><small>Taille ${state.size}, comparée à ton ${m.name.toLowerCase()}</small><strong>${VERDICT[r.verdict]}</strong></div>
-        <div class="pzones">${r.zones.map(([k, kind, t]) => `<div class="pzone"><b>${k}</b>${badge(kind)}<span>${t}</span></div>`).join('')}</div>
-        ${compare(best, state.ref).verdict === 'pass' ? `<p class="tp-lead">Aucune taille de ce pantalon n’a le fit de ton ${m.name.toLowerCase()} : la coupe est différente. La plus proche est la ${best}.</p>` : ''}
-        ${state.size !== best ? `<button class="pbtn soft wide" data-action="size" data-s="${best}">Voir la taille ${best}, ${compare(best, state.ref).verdict === 'pass' ? 'la plus proche' : 'conseillée'}</button>` : ''}
-        <p class="fine">Mesures du guide de Maison Sillon (écarts grossis pour la lecture). Trace conseille, tu décides : toutes les tailles restent disponibles.</p>
+        ${sure ? `<div class="pverdict ${r.verdict}" role="status"><small>Taille ${state.size}, comparée à ton ${m.name.toLowerCase()}</small><strong>${VERDICT[r.verdict]}</strong></div>
+        <div class="pzones">${r.zones.map(([k, kind, t]) => `<div class="pzone"><b>${k}</b>${badge(kind)}<span>${t}</span></div>`).join('')}</div>`
+        : `<div class="pverdict unsure" role="status"><small>Taille ${state.size}, comparée à ton ${m.name.toLowerCase()}</small><strong>Comparaison incertaine</strong></div>
+        <div class="pzones">${r.zones.map(([k]) => `<div class="pzone"><b>${k}</b>${badge('minor')}<span>écart inconnu · jusqu’à ± 4 cm</span></div>`).join('')}</div>
+        <p class="tp-lead">Les vêtements reçus de cette boutique s’écartent souvent de son guide. Trace préfère ne pas promettre un fit : commande seulement si le retour est simple, ou mesure la pièce à la réception.</p>`}
+        ${sure && compare(best, state.ref).verdict === 'pass' ? `<p class="tp-lead">Aucune taille de ce pantalon n’a le fit de ton ${m.name.toLowerCase()} : la coupe est différente. La plus proche est la ${best}.</p>` : ''}
+        ${sure && state.size !== best ? `<button class="pbtn soft wide" data-action="size" data-s="${best}">Voir la taille ${best}, ${compare(best, state.ref).verdict === 'pass' ? 'la plus proche' : 'conseillée'}</button>` : ''}
+        <p class="fine">Mesures du guide de ${shop.name} (écarts grossis pour la lecture). Trace conseille, tu décides : toutes les tailles restent disponibles.</p>
       </div>`;
-    return browser('maison-sillon.exemple/pantalons/pinces-kaki', page, { panel, badge: state.installed ? best : '', tab: PRODUCT.name + ' · Maison Sillon' });
-  };
+    return browser(shop.url, page, { panel, badge: state.installed ? (sure ? best : '!') : '', tab: PRODUCT.name + ' · ' + shop.name });
+  }
+  SCREENS.produit = () => productPage('sillon');
+  SCREENS.peufiable = () => productPage('express');
+
 
   // 4. Panier avec deux tailles
   SCREENS.panier = () => {
@@ -303,7 +322,7 @@
     if (!SCREENS[key]) return go('installer');
     // Les étapes après l'installation supposent l'extension installée
     if (key !== 'installer' && !state.installed) { state.installed = true; save(); }
-    if (['produit', 'panier', 'commande', 'sansguide'].includes(key) && !state.connected) { state.connected = true; save(); }
+    if (['produit', 'peufiable', 'panier', 'commande', 'sansguide'].includes(key) && !state.connected) { state.connected = true; save(); }
     app.innerHTML = SCREENS[key]();
     markScenario(key);
   }
@@ -331,7 +350,8 @@
   const SCENARIOS = [
     ['installer', 'Installer le plug-in', 'page de l’extension'],
     ['connexion', 'Relier à l’app', 'synchroniser ses traces'],
-    ['produit', 'Fiche produit', 'tailles imbriquées et marge'],
+    ['produit', 'Fiche produit', 'tailles fiables'],
+    ['peufiable', 'Boutique aux tailles peu fiables', 'comparaison incertaine'],
     ['panier', 'Panier', 'deux tailles, un seul fit'],
     ['commande', 'Commande confirmée', 'la suite dans l’app'],
     ['sansguide', 'Boutique sans guide', 'Trace reste honnête'],
