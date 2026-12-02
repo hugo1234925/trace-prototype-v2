@@ -267,7 +267,7 @@
     const err = params.get('erreur') === '1';
     return screen('', `
       <header class="topbar">${back('o1')}</header>
-      <div class="app-mark"><img src="img/favicon.svg" alt="Trace" width="56" height="56"></div>
+      <div class="app-mark"><img src="img/favicon.svg?v=2" alt="Trace" width="56" height="56"></div>
       <h1 class="title-xl" style="margin:16px 0 6px">Bon retour</h1>
       <p class="small" style="font-size:14px;margin-bottom:22px">Connecte-toi pour retrouver tes traces et ton bilan.</p>
       <div class="stack gap-16">
@@ -340,8 +340,8 @@
   SCREENS.o1 = () => screen('', `
     <div class="spacer"></div>
     <div class="stack gap-24" style="align-items:center">
-      <div class="app-icon"><img src="img/favicon.svg" alt="" width="140" height="140"></div>
-      <img src="img/logo-trace-bleu.svg" alt="Trace" width="150" height="38" style="margin-top:10px">
+      <div class="app-icon"><img src="img/favicon.svg?v=2" alt="" width="140" height="140"></div>
+      <img src="img/logo-trace-bleu.svg?v=2" alt="Trace" width="150" height="38" style="margin-top:10px">
       <p class="body" style="font-size:16px">Porte ce que tu aimes déjà.</p>
     </div>
     <div class="spacer"></div>

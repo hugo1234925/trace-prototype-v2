@@ -96,7 +96,7 @@
     hanger: '<path d="M10 6a2 2 0 1 1 2 2v2.2L20.5 17a1 1 0 0 1-.6 1.8H4.1a1 1 0 0 1-.6-1.8L12 10.2"/>',
   };
   const icon = (n, s = 20, c = 'currentColor', w = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
-  const logo = (s = 28) => `<img src="img/favicon.svg" alt="" width="${s}" height="${s}" style="border-radius:${s * 0.24}px">`;
+  const logo = (s = 28) => `<img src="img/favicon.svg?v=2" alt="" width="${s}" height="${s}" style="border-radius:${s * 0.24}px">`;
   function badge(kind) {
     const c = kind === 'ok' || kind === 'bad' ? '#fff' : '#3A2E00';
     const g = { ok: '<path d="M5.4 9.4l2.4 2.4 4.8-5.2"/>', minor: '<path d="M5.2 9.8c1.1-1.5 2.4-1.5 3.8 0s2.7 1.5 3.8 0"/>', warn: `<path d="M9 5.2v4.6"/><circle cx="9" cy="12.6" r="1" fill="${c}" stroke="none"/>`, bad: '<path d="M6.2 6.2l5.6 5.6M11.8 6.2l-5.6 5.6"/>' };
