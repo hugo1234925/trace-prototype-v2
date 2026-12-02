@@ -194,7 +194,7 @@
         <div class="gallery"><div class="main-img"><img src="${PRODUCT.img}" alt="${PRODUCT.name} ${PRODUCT.color}"></div>
           <div class="thumbs">${[0, 1, 2].map(i => `<span class="${i ? '' : 'on'}"><img src="${PRODUCT.img}" alt="" style="${i ? `transform:scale(${1.4 + i * .3});object-position:${i === 1 ? 'top' : 'bottom'}` : ''}"></span>`).join('')}</div></div>
         <div class="buy">
-          <p class="eyebrow">Pantalons · coupe droite</p>
+          <p class="eyebrow">Pantalons coupe droite</p>
           <h1>${PRODUCT.name}</h1>
           <p class="price">${PRODUCT.price}</p>
           <p class="muted">Couleur : ${PRODUCT.color}</p>
@@ -281,7 +281,7 @@
     const page = `${shopHead(0, 'Studio Larch')}
       <div class="pdp">
         <div class="gallery"><div class="main-img"><img src="img/cargo.jpg" alt="Pantalon large brun"></div></div>
-        <div class="buy"><p class="eyebrow">Pantalons · coupe large</p><h1>Pantalon large</h1><p class="price">84,00 $</p><p class="muted">Couleur : Brun</p>
+        <div class="buy"><p class="eyebrow">Pantalons coupe large</p><h1>Pantalon large</h1><p class="price">84,00 $</p><p class="muted">Couleur : Brun</p>
           <div class="size-row"><span>Taille</span></div>
           <div class="sizes">${['XS', 'S', 'M', 'L', 'XL'].map(s => `<button class="size ${s === 'M' ? 'on' : ''}">${s}</button>`).join('')}</div>
           <button class="pbtn wide">Ajouter au panier · M</button></div>
